@@ -113,6 +113,7 @@ struct ProgressSnapshot {
 struct ScanOutcome {
     bool clean = true;
     bool skipped = false;
+    bool keptAtUserRisk = false;
     std::wstring reason;
     std::wstring stagingPath;
     std::wstring finalPath;
@@ -193,6 +194,7 @@ struct ThemePalette {
     Color chunkTrack;
     Color chunkFill;
     Color accentClean;
+    Color accentWarn;
     Color accentThreat;
 };
 

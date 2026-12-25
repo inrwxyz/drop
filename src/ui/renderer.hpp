@@ -125,6 +125,7 @@ struct RenderState {
     LinkInfo linkInfo;
     ProgressSnapshot progress;
     ScanOutcome scanOutcome;
+    bool forceKeepArmed = false;
     std::wstring errorMessage;
 
     // Subtitle Finder & VLC integration state

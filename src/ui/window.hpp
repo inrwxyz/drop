@@ -3,6 +3,7 @@
 #include "core/types.hpp"
 #include "net/downloader.hpp"
 #include "net/zip_inspector.hpp"
+#include "security/force_keep.hpp"
 #include "subtitles/sub_engine.hpp"
 #include "ui/renderer.hpp"
 #include "vlc/vlc_launcher.hpp"
@@ -52,6 +53,7 @@ private:
     bool HandleKeyDown(WPARAM vk);
     void PasteFromClipboard(bool autoCheck);
     void ChooseDownloadFolder();
+    void DisarmForceKeep();
 
     // Downloader actions
     void TriggerLinkCheck(bool autoStartDownloadAfter);
@@ -101,6 +103,7 @@ private:
 
     std::wstring downloadDir_;
     DownloadResumeInfo resumeInfo_;
+    ForceKeepGuard forceKeepGuard_;
     uint64_t lastCheckpointBytes_ = 0;
     bool autoStartAfterCheck_ = false;
     bool pendingApplyAfterTranslate_ = false;

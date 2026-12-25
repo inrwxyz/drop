@@ -1,5 +1,6 @@
 #include "core/theme.hpp"
 #include "core/types.hpp"
+#include "security/force_keep.hpp"
 #include "subtitles/sub_engine.hpp"
 #include "ui/renderer.hpp"
 
@@ -113,6 +114,23 @@ int main(int argc, char** argv) {
     std::wstring cleaned = drop::SubtitleEngine::CleanTitleForQuery(L"Inception.2010.1080p.BluRay.x264.mkv");
     CHECK_TRUE(!cleaned.empty());
 
+    // 1b. Force Keep double-confirmation guard checks
+    drop::ForceKeepGuard guard{};
+    CHECK_TRUE(!guard.armed);
+    CHECK_TRUE(guard.OnClick(1000) == drop::ForceKeepStep::Armed);
+    CHECK_TRUE(guard.armed);
+    CHECK_TRUE(!guard.SyncExpiry(1000 + drop::kForceKeepArmTimeoutMs - 1));
+    CHECK_TRUE(guard.OnClick(2000) == drop::ForceKeepStep::NeedsConsentDialog);
+    CHECK_TRUE(guard.SyncExpiry(1000 + drop::kForceKeepArmTimeoutMs));
+    CHECK_TRUE(!guard.armed);
+    CHECK_TRUE(guard.OnClick(9000) == drop::ForceKeepStep::Armed);
+    guard.Reset();
+    CHECK_TRUE(!guard.armed && guard.armedAtMs == 0);
+    std::wstring consentMsg = drop::BuildForceKeepConsentMessage(L"Spoofed PE header");
+    CHECK_TRUE(consentMsg.find(L"Spoofed PE header") != std::wstring::npos);
+    CHECK_TRUE(consentMsg.find(L"Do you want to keep") != std::wstring::npos);
+    CHECK_TRUE(consentMsg.find(L"sole responsibility") != std::wstring::npos);
+
     // 2. Hidden message window for Direct2D factory + WriteFactory checks
     WNDCLASSEXW wc{ sizeof(wc) };
     wc.lpfnWndProc = DefWindowProcW;
@@ -175,6 +193,28 @@ int main(int argc, char** argv) {
     CHECK_TRUE(RenderAndCheckScene(renderer, settings, true, outPath(L"drop_settings_dark.bmp").c_str()));
     CHECK_TRUE(renderer.HitTest(renderer.GetLayout().setCloseBtn.left + 10.0f,
                                 renderer.GetLayout().setCloseBtn.top + 10.0f, settings) == drop::HitTarget::SetCloseBtn);
+
+    drop::RenderState threatArmed{};
+    threatArmed.appMode = drop::AppMode::Download;
+    threatArmed.stage = drop::AppStage::Threat;
+    threatArmed.forceKeepArmed = true;
+    threatArmed.scanOutcome.clean = false;
+    threatArmed.scanOutcome.reason = L"Windows Defender flagged potential threat";
+    CHECK_TRUE(RenderAndCheckScene(renderer, threatArmed, true, outPath(L"drop_threat_armed_dark.bmp").c_str()));
+    CHECK_TRUE(RenderAndCheckScene(renderer, threatArmed, false, outPath(L"drop_threat_armed_light.bmp").c_str()));
+    CHECK_TRUE(renderer.HitTest(renderer.GetLayout().secondaryBtn.left + 10.0f,
+                                renderer.GetLayout().secondaryBtn.top + 10.0f, threatArmed) == drop::HitTarget::SecondaryActionBtn);
+
+    drop::RenderState keptRisk{};
+    keptRisk.appMode = drop::AppMode::Download;
+    keptRisk.stage = drop::AppStage::Clean;
+    keptRisk.linkInfo.fileName = L"example.bin";
+    keptRisk.linkInfo.isVideo = true;
+    keptRisk.scanOutcome.clean = false;
+    keptRisk.scanOutcome.keptAtUserRisk = true;
+    keptRisk.scanOutcome.reason = L"Kept manually — unverified (at your own risk)";
+    CHECK_TRUE(RenderAndCheckScene(renderer, keptRisk, true, outPath(L"drop_kept_risk_dark.bmp").c_str()));
+    CHECK_TRUE(RenderAndCheckScene(renderer, keptRisk, false, outPath(L"drop_kept_risk_light.bmp").c_str()));
 
     DestroyWindow(hwnd);
     CoUninitialize();

@@ -45,6 +45,7 @@ ThemePalette ThemeManager::GetPalette(bool isDark) {
         p.chunkTrack       = { 1.000f, 1.000f, 1.000f, 0.09f };
         p.chunkFill        = { 1.000f, 1.000f, 1.000f, 0.72f };
         p.accentClean      = { 0.420f, 0.780f, 0.540f, 1.00f }; // Muted green
+        p.accentWarn       = { 0.890f, 0.670f, 0.250f, 1.00f }; // Muted amber
         p.accentThreat     = { 0.860f, 0.360f, 0.360f, 1.00f }; // Muted red
     } else {
         // Pure monochrome light
@@ -66,6 +67,7 @@ ThemePalette ThemeManager::GetPalette(bool isDark) {
         p.chunkTrack       = { 0.000f, 0.000f, 0.000f, 0.09f };
         p.chunkFill        = { 0.000f, 0.000f, 0.000f, 0.72f };
         p.accentClean      = { 0.190f, 0.580f, 0.340f, 1.00f };
+        p.accentWarn       = { 0.720f, 0.470f, 0.080f, 1.00f };
         p.accentThreat     = { 0.760f, 0.240f, 0.240f, 1.00f };
     }
     return p;

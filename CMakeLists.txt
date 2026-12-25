@@ -20,7 +20,10 @@ add_executable(Drop WIN32
     src/subtitles/sub_engine.cpp
     src/vlc/vlc_launcher.cpp
     src/ui/renderer.cpp
+    src/ui/renderer_views.cpp
     src/ui/window.cpp
+    src/ui/window_workers.cpp
+    src/ui/window_input.cpp
     src/Drop.rc
 )
 
@@ -73,6 +76,7 @@ add_executable(DropTests
     src/net/downloader.cpp
     src/subtitles/sub_engine.cpp
     src/ui/renderer.cpp
+    src/ui/renderer_views.cpp
 )
 target_include_directories(DropTests PRIVATE src)
 target_compile_definitions(DropTests PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
